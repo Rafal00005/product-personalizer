@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import ProductImage from './ProductImage';
 import ProductForm from './ProductForm';
 import styles from './Product.module.scss';
@@ -8,18 +8,18 @@ const Product = (props) => {
 	const [currentColor, setCurrentColor] = useState(props.colors[0]);
 	const [currentSize, setCurrentSize] = useState(props.sizes[0].name);
 
-	// Calculate total price based on selected size
-	const getPrice = () => {
+	// Memoized price - liczy się tylko gdy currentSize, basePrice lub sizes się zmienią
+	const price = useMemo(() => {
 		const selectedSize = props.sizes.find((size) => size.name === currentSize);
 		return props.basePrice + (selectedSize?.additionalPrice || 0);
-	};
+	}, [currentSize, props.basePrice, props.sizes]);
 
 	// Handle add to cart button
 	const handleAddToCart = (e) => {
 		e.preventDefault();
 		console.log({
 			name: props.title,
-			price: getPrice(),
+			price: price, // było getPrice()
 			color: currentColor,
 			size: currentSize,
 		});
@@ -35,7 +35,7 @@ const Product = (props) => {
 			<div>
 				<header>
 					<h2 className={styles.name}>{props.title}</h2>
-					<span className={styles.price}>Price: {getPrice()}$</span>
+					<span className={styles.price}>Price: {price}$</span>
 				</header>
 				<ProductForm
 					title={props.title}
@@ -45,7 +45,7 @@ const Product = (props) => {
 					currentSize={currentSize}
 					onColorChange={setCurrentColor}
 					onSizeChange={setCurrentSize}
-					price={getPrice()}
+					price={price}
 					onAddToCart={handleAddToCart}
 				/>
 			</div>
